@@ -1,0 +1,37 @@
+---
+title: "Data Analysis"
+output: html_notebook
+author: "Kenzie Nguyen, Bailey Scott, Jazmyn Gray & Gabriel" 
+---
+
+## Introduction
+
+In this notebook, we are analyzing the Bureau of Transportation Statistics Airline On-Time dataset. Data from January 1995 through September 2026 are available. The questions we're looking to answer are:
+
+- Among the three Maryland airports, which ones have the most delays/on-times?
+
+- What airlines have the highest rates for late or delayed flights?
+
+- Has the number of delays been increasing over the last 20 years? Is there a specific airline that stands out?
+
+- What are the top five states with late flights? Are they condensed to a specific region?
+
+- What times of the day are the busiest (morning, afternoon, evening or night)?
+
+## Load Libraries
+
+```{r}
+library(tidyverse)
+library(dplyr)
+library(janitor)
+```
+
+## Load datasets 
+
+```{r}
+
+airlines_main <- read_csv("~/Documents/GitHub/FALL26-JOUR772-Assignments-NGUYEN/major_assignments/data_analysis/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_9/On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_2026_9.csv") |> 
+  clean_names() |> 
+  select(year:div1tail_num)
+
+```

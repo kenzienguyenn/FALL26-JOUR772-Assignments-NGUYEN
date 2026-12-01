@@ -65,7 +65,8 @@ If you are trying to create a list of unique words, R will treat differences in 
 
 ### Task 4: Trying out unique
 
-**Task** Run the following code and describe what the `unique` function does to the original list of words. **Answer**
+**Task** Run the following code and describe what the `unique` function does to the original list of words. 
+**Answer** Outputs a list of the words that show up at least once, but R doesn't understand that non-cap and capitalization of the same word is the same word 
 
 ```{r}
 a_list_of_words <- c("Dog", "dog", "dog", "cat", "cat", ",")
@@ -76,7 +77,8 @@ Fortunately, this is a solved problem with tidytext, which has a function called
 
 ### Task 5: Trying out unnest_tokens
 
-**Task** Run the following code and describe the output of using the `unnest_tokens` function. **Answer**
+**Task** Run the following code and describe the output of using the `unnest_tokens` function. 
+**Answer** R produces a list of every single word in each report 
 
 ```{r}
 unique_words <- alerts |> select(text) |>
@@ -86,7 +88,8 @@ View(unique_words)
 
 ### Task 6: Make a column chart
 
-**Task** Run the following code and describe what the resulting graphic shows. Is it interesting? **Answer**
+**Task** Run the following code and describe what the resulting graphic shows. Is it interesting? 
+**Answer** Shows the count of words by frequency. "The" ends up being the most common word in these reports, which isn't interesting. 
 
 Now we can look at the top words in this dataset. Let's limit ourselves to making a plot of the top 25 words, and we'll use the function `count` to do the counting:
 
@@ -132,7 +135,8 @@ From there, we can get a simple word frequency by just grouping them together an
 
 ### Task 8: Using anti_join
 
-**Task** Run the following code and describe the results. Is it more interesting than before? **Answer**
+**Task** Run the following code and describe the results. Is it more interesting than before? 
+**Answer** Yes because we are now seeing words that aren't "stop words" 
 
 ```{r}
 unique_words |>
@@ -165,7 +169,8 @@ Then we can create top 10 lists for both of them and compare:
 
 ### Task 10: Create dataframes with the top 10 words in each year
 
-**Task** Run the following code and describe the results. **Answer**
+**Task** Run the following code and describe the results. 
+**Answer** Across the two years, the top words remain the same just in varying positions. It's important to note too that it seems like 2022 may have had more reports as the counts for each word are higher than in 2023. 
 
 ```{r}
 unique_words_2023 |>
@@ -203,7 +208,8 @@ So this block is is going to do the following:
 
 ### Task 11: Create a dataframe with the top 10 two-word phrases for 2021
 
-**Task** Run the following code and describe the results. **Answer**
+**Task** Run the following code and describe the results. 
+**Answer** Results are more nuanced as it gives context to the top words shown in the previous code chunks. We see that "care" is "health care".
 
 ```{r}
 alerts |>
@@ -223,7 +229,8 @@ And we already have a different, more nuanced result. We can see that "summary s
 
 ### Task 12: Create a dataframe with the top 10 two-word phrases for 2023
 
-**Task** Run the following code and describe the results. **Answer**
+**Task** Run the following code and describe the results. 
+**Answer** The results are very similar to that of the previous code chunk. R produces the same bigrams for 2023. 
 
 ```{r}
 alerts |>
@@ -243,7 +250,8 @@ And 2024?
 
 ### Task 13: Create a dataframe with the top 10 two-word phrases for 2024
 
-**Task** Run the following code and describe the results. **Answer**
+**Task** Run the following code and describe the results. 
+**Answer** The results show the top two-word phrases for 2024 with the rates at which they show up in the records. 
 
 ```{r}
 alerts |>
@@ -269,7 +277,7 @@ Another popular use of text analysis is to measure the sentiment of a word - whe
 
 ### Task 14: Load the bing lexicon and produce sentiments for our 2021-2023 unique words
 
-**Task** Run the following code and describe the results. Do any of the sentiments seem incorrect or counter-intuitive? **Answer**
+**Task** Run the following code and describe the results. Do any of the sentiments seem incorrect or counter-intuitive? **Answer** Some of the words such as "like", "lack", "respect" and "trust" feel counter-intuitive as they need more context to be deemed positive or negative. Personally, I feel like these words and others are more neutral and can't be judged as good or bad when standing alone. 
 
 ```{r}
 bing <- get_sentiments("bing")

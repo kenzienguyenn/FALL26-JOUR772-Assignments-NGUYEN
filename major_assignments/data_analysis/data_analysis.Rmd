@@ -44,8 +44,7 @@ Our dataset includes 93 columns and 570266 rows. There were more columns in the 
 
 ## Deliverable Three
 
-**Question One** Among the three Maryland airports, which ones have the most delays/on-times?
-**Answer** Out of the three airports, DCA has the most delayed and on-time flights 
+**Question One** Among the three Maryland airports, which ones have the most delays/on-times? **Answer** Out of the three airports, DCA has the most delayed and on-time flights
 
 ```{r}
 
@@ -58,4 +57,3 @@ airlines_main |>
   summarise(count = n())
 
 ```
-

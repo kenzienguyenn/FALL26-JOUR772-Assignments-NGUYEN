@@ -26,12 +26,36 @@ library(dplyr)
 library(janitor)
 ```
 
-## Load datasets 
+## Load datasets
 
 ```{r}
 
-airlines_main <- read_csv("~/Documents/GitHub/FALL26-JOUR772-Assignments-NGUYEN/major_assignments/data_analysis/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_9/On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_2026_9.csv") |> 
+airlines_main <- read_csv("~/Documents/GitHub/FALL26-JOUR772-Assignments-NGUYEN/major_assignments/data_analysis/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_9/On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_2026_9.csv", guess_max = 550000) |> 
   clean_names() |> 
-  select(year:div1tail_num)
+  select(year:div3tail_num) 
 
 ```
+
+## Deliverable Two
+
+When we loaded in our data, R Studio warned that there were unexpected values in the airlines dataset. However, this was solved by using the guess_max() because R Studio was only reading up to a 1000 observations, and then automatically assumed that the rest of the values were NAs. By setting a limit, R was able to read in more of the values in the dataset.
+
+Our dataset includes 93 columns and 570266 rows. There were more columns in the dataset when it was loaded in, but we chose to only focus on these specific columns that have valuable observations. Based on this dataset, we should be able to answer all of our initial questions.
+
+## Deliverable Three
+
+**Question One** Among the three Maryland airports, which ones have the most delays/on-times?
+**Answer** Out of the three airports, DCA has the most delayed and on-time flights 
+
+```{r}
+
+airlines_main |> 
+  filter(origin %in% c("DCA", "BWI", "IAD")) |> 
+  mutate(delay = case_when(dep_delay_minutes > 0 ~ "DELAYED", 
+                           arr_delay_minutes > 0 ~ "DELAYED", 
+                           .default = "ON TIME")) |> 
+  group_by(origin, delay) |> 
+  summarise(count = n())
+
+```
+

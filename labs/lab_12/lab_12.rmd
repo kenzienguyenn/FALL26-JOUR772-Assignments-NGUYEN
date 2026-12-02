@@ -29,21 +29,70 @@ library(rvest)
 
 **Q1.** You've been assigned to report a story about the leading reasons that Maryland attorneys get sanctioned by the state for misconduct. The state [publishes lists of sanctions](https://www.courts.state.md.us/attygrievance/sanctions) that contain a short text description about the situation. Load the CSV file in the data folder containing records from fiscal year 2011 onwards. Make a list of unique words from the text column, then following the example in the pre_lab, remove common "stop words" from that list and create a list of the top 10 words containing the percentage of occurrences each word represents. What's the leading word in that answer and, broadly, what do you think the top 10 words describe?
 
-**A1.**
+**A1.** The top word is "trust", which shows up 602 times. Broadly, I think the top 10 words describe the attorneys' punishments and what they breeched to get sanctioned. 
 
 ```{r}
+
+md_sanctions <- read_csv("~/Documents/GitHub/FALL26-JOUR772-Assignments-NGUYEN/labs/lab_12/data/md_attorney_sanctions.csv")
+
+data("stop_words")
+
+unique_words <- md_sanctions |> select(text) |>
+  unnest_tokens(word, text) |> 
+  anti_join(stop_words)
+
+stop_words <- stop_words |> 
+  add_row(word = "client") |> 
+  add_row(word = "clients") |> 
+  add_row(word = "client's") |> 
+  add_row(word = "effective") |> 
+  add_row(word = "immediately") |> 
+  add_row(word = "represent") |> 
+  add_row(word = "representation") |> 
+  add_row(word = "counsel") |> 
+  add_row(word = "attorney") |> 
+  add_row(word = "respondent") |> 
+  add_row(word = "failing") |> 
+  add_row(word = "failed")
+
+unique_words |>
+  anti_join(stop_words) |>
+  group_by(word) |>
+  tally(sort=TRUE) |>
+  mutate(percent = (n/sum(n))*100) |>
+  top_n(10)
+
 ```
 
 **Q2.** Let's move beyond single words to phrases. Make a list of the top 10 three-word phrases, called trigrams, based on the example from the pre_lab (you'll need to modify the example code to do this). What's the top trigram and how often does it appear? What does that phrase mean in legal terms?
 
-**A2.**
+**A2.** The top trigrams are "conduct involving dishonesty" and "dishonesty fraud deceit", which both show up 181 times. In legal terms, these phrases mean that the attorney took part in lying or misrepresenting something on behalf of their client or case. 
 
 ```{r}
+
+md_sanctions |>
+  unnest_tokens(bigram, text, token = "ngrams", n = 3) |>
+  separate(bigram, c("word1", "word2", "word3"), sep = " ") |>
+  filter(!word1 %in% stop_words$word) |>
+  filter(!word2 %in% stop_words$word) |>
+  filter(!word3 %in% stop_words$word) |>
+  mutate(bigram = paste(word1, word2, word3, sep=" ")) |>
+  group_by(bigram) |>
+  tally(sort=TRUE) |>
+  mutate(percent = (n/sum(n))*100) |>
+  top_n(10)
+
 ```
 
 **Q3.** Let's drop back down to more traditional text analysis - take the top trigram from Q2 and write code to see how many times it occurs in the text column in each fiscal year. What do you think the answer produced by your code suggests? What else could you do to try and clarify the most important reasons attorneys get sanctioned?
 
-**A3.**
+**A3.** The answer in my code suggests that in 2021, a large amount of attorneys were sanctioned for "conduct involving dishonesty". To try and clarify the most important reasons attorneys get sanctioned, I would find the top three-word phrases for each year and see how often they occur not only in that year but in the other years as well to see if there's a trend. 
 
 ```{r}
+
+md_sanctions |> 
+  filter(str_detect(text, "conduct involving dishonesty")) |> 
+  group_by(fiscal_year) |> 
+    tally(sort=TRUE) 
+
 ```

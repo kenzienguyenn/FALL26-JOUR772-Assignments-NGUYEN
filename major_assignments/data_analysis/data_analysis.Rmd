@@ -8,7 +8,7 @@ author: "Kenzie Nguyen, Bailey Scott, Jazmyn Gray & Gabriel"
 
 In this notebook, we are analyzing the Bureau of Transportation Statistics Airline On-Time dataset. Data from January 1995 through September 2026 are available. The questions we're looking to answer are:
 
-- Among the three Maryland airports, which ones have the most delays/on-times?
+- Among the three DMV airports, which ones have the most delays/on-times?
 
 - What airlines have the highest rates for late or delayed flights?
 
@@ -45,16 +45,63 @@ Our dataset includes 93 columns and 570266 rows. There were more columns in the 
 ## Deliverable Three
 
 **Question One** Among the three Maryland airports, which ones have the most delays/on-times?
-**Answer** Out of the three airports, DCA has the most delayed and on-time flights
+**Answer** Out of the three airports, DCA has the largest total of delayed flights, but BWI has the higher percentage of delayed flights. 
 
 ```{r}
 
-airlines_main |> 
+dmv_airports <- airlines_main |> 
   filter(origin %in% c("DCA", "BWI", "IAD")) |> 
-  mutate(delay = case_when(dep_delay_minutes > 0 ~ "DELAYED", 
-                           arr_delay_minutes > 0 ~ "DELAYED", 
+  mutate(delay = case_when(dep_delay_minutes >= 15 ~ "DELAYED", 
+                           arr_delay_minutes >= 15 ~ "DELAYED", 
                            .default = "ON TIME")) |> 
   group_by(origin, delay) |> 
-  summarise(count = n())
+  filter(delay == "DELAYED") |> 
+  summarise(total_delayed = n())
+
+all_airports <- airlines_main |> 
+  filter(origin %in% c("DCA", "BWI", "IAD")) |> 
+  mutate(delay = case_when(dep_delay_minutes >= 15 ~ "DELAYED", 
+                           arr_delay_minutes >= 15 ~ "DELAYED", 
+                           .default = "ON TIME")) |> 
+  group_by(origin, delay) |> 
+  summarise(total = n()) |> 
+  mutate(total_flights = sum(total))
+
+dmv_late_flights <- dmv_airports |> 
+  left_join(all_airports, join_by(origin, delay)) |> 
+  mutate(pct_delayed = (total_delayed/total_flights)*100) |> 
+  arrange(desc(pct_delayed))
 
 ```
+
+
+**Question Two** What airlines have the highest rates for late or delayed flights?
+**Answer** Southwest, American and JetBlue have the highest rates for delayed flights (percentages are between 30-34%). 
+
+```{r}
+delays <- airlines_main |> 
+  mutate(delay = case_when(dep_delay_minutes >= 15 ~ "DELAYED", 
+                           arr_delay_minutes >= 15 ~ "DELAYED", 
+                           .default = "ON TIME")) |> 
+  group_by(reporting_airline, delay) |> 
+  summarise(total = n()) |> 
+  filter(delay == "DELAYED") |> 
+  rename(total_delayed = total)
+
+total_airlines <- airlines_main |> 
+  mutate(delay = case_when(dep_delay_minutes >= 15 ~ "DELAYED", 
+                           arr_delay_minutes >= 15 ~ "DELAYED", 
+                           .default = "ON TIME")) |> 
+  group_by(reporting_airline, delay) |> 
+  summarise(total = n()) |> 
+  mutate(total_airlines = sum(total))
+  
+late_airlines <- delays |> 
+  left_join(total_airlines, join_by(reporting_airline, delay)) |> 
+  select(-total) |> 
+  mutate(pct_delayed = (total_delayed/total_airlines)*100) |> 
+  arrange(desc(pct_delayed))
+
+```
+**Summary and Key Takeaways** 
+Based on the two questions we've answered, we found out that three airlines standout when it comes to the percentage of flights delayed (Southwest, American and JetBlue), and that BWI stands out amongst DMV airports for the percentage of flights delayed. For our next deliverable, we can hone in on these key findings by examining whether or not these three airlines are still at the top of delayed flights at BWI, and dive deeper into what are the reasons for delays. This is newsworthy because in 2026, Southwest, American and JetBlue were the airlines to stand out, and we can look further into why later on. 

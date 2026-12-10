@@ -105,3 +105,168 @@ late_airlines <- delays |>
 ```
 **Summary and Key Takeaways** 
 Based on the two questions we've answered, we found out that three airlines standout when it comes to the percentage of flights delayed (Southwest, American and JetBlue), and that BWI stands out amongst DMV airports for the percentage of flights delayed. For our next deliverable, we can hone in on these key findings by examining whether or not these three airlines are still at the top of delayed flights at BWI, and dive deeper into what are the reasons for delays. This is newsworthy because in 2026, Southwest, American and JetBlue were the airlines to stand out, and we can look further into why later on. 
+
+##Deliverable Four 
+
+**Question Three** At the DMV airports (BWI, DCA, IAD), what are the top three airlines with the most flights delayed? 
+**Answer** At IAD, the top three airlines with the most delayed flights are: SkyWest (100% flights delayed), United Airlines (71.3% flights delayed), Frontier Airlines (35% flights delayed). It's important to note that SkyWest has significantly less flights leaving IAD (58 flights) compared to the rest of the airlines flying out of IAD, which range in the hundreds. At DCA, the top three airlines are: PSA Airlines (98.28% flights delayed), JetBlue (94.71% flights delayed) and Envoy Airlines (88.40% flights delayed). At BWI, the top three airlines are: Southwest (79.81% flights delayed), Frontier Airlines (56.46% flights delayed) and Alaska Airlines (27.36%). 
+
+```{r}
+
+dmv_delays <- airlines_main |> 
+  mutate(delay = case_when(dep_delay_minutes >= 15 ~ "DELAYED", 
+                           arr_delay_minutes >= 15 ~ "DELAYED", 
+                           .default = "ON TIME")) |> 
+  group_by(reporting_airline, delay, origin) |> 
+  summarise(total = n()) |> 
+  filter(delay == "DELAYED") |> 
+  filter(origin %in% c("BWI", "IAD", "DCA")) |> 
+  rename(total_delayed = total)
+
+dmv_total <- airlines_main |> 
+    mutate(delay = case_when(dep_delay_minutes >= 15 ~ "DELAYED", 
+                           arr_delay_minutes >= 15 ~ "DELAYED", 
+                           .default = "ON TIME")) |> 
+  group_by(reporting_airline, delay, origin) |> 
+  summarise(total = n()) |> 
+  filter(origin %in% c("BWI", "IAD", "DCA")) |> 
+  mutate(total_airlines = sum(total)) |> 
+  select(-total)
+
+dmv_lines <- dmv_delays |> 
+  left_join(dmv_total, join_by(reporting_airline, delay, origin)) |> 
+  mutate(pct_delayed = (total_delayed/total_airlines)*100) 
+
+dmv_lines|> 
+  filter(origin == "IAD") |> 
+  arrange(desc(pct_delayed))
+
+dmv_lines|> 
+  filter(origin == "DCA") |> 
+  arrange(desc(pct_delayed))
+
+dmv_lines|> 
+  filter(origin == "BWI") |> 
+  arrange(desc(pct_delayed))
+
+```
+
+**Question Four** What times of the day are the busiest (morning, afternoon, evening or night)?
+**Answer** All three airports have the most number of flights in the morning, with each airport having an average of 37% of flights leaving in that time period. Afternoon flights are the 2nd most common, while evening and night flights have the lowest numbers. However, combined, evening and night flights would be the most common at every airport. Regardless, the difference between the percentages of flights leaving at a certain time of day is slight, meaning that, while mornings might technically be the busiest time of day at these three airports, they will still be almost as busy in the afternoon, evening, and night.
+
+
+```{r}
+
+dmv_hours <- airlines_main |> 
+  filter(origin %in% c("BWI", "IAD", "DCA")) |> 
+  mutate(dep_hours = substr(dep_time, 1, nchar(dep_time)-2), 
+         dep_hours = as.numeric(dep_hours), 
+         time_of_day = case_when(
+           (dep_hours >= 0 & dep_hours <= 5) ~ "night", 
+           (dep_hours >= 6 & dep_hours <= 11) ~ "morning", 
+           (dep_hours >= 12 & dep_hours <= 16) ~ "afternoon", 
+           (dep_hours >= 17 & dep_hours <= 19) ~ "evening", 
+           (dep_hours >= 20 & dep_hours <= 24) ~ "night")) 
+
+dmv_hours |> 
+  filter(origin == "BWI") |> 
+  group_by(origin, time_of_day) |> 
+  summarise(count_bwi = n()) |> 
+  mutate(pct_bwi = count_bwi/sum(count_bwi)*100) |> 
+  arrange(desc(pct_bwi))
+
+dmv_hours |> 
+  filter(origin == "DCA") |> 
+  group_by(origin, time_of_day) |> 
+  summarise(count_dca = n()) |> 
+  mutate(pct_dca = count_dca/sum(count_dca)*100) |> 
+  arrange(desc(pct_dca))
+
+dmv_hours |> 
+  filter(origin == "IAD") |> 
+  group_by(origin, time_of_day) |> 
+  summarise(count_iad = n()) |> 
+  mutate(pct_iad = count_iad/sum(count_iad)*100) |> 
+  arrange(desc(pct_iad))
+
+```
+
+**Question Five**  What is the number one cause for delays out of the three DMV airports? 
+**Answer** We found that National Air System delays were most common at IAD, representing 55% of delays greater than 15 minutes, while late aircrafts were most common at DCA and BWI. Our coding demonstrates how we created separate dataframes for each reason a flight could be delayed more than 15 minutes. We needed separate dataframes because some delays were associated with multiple causes, and we wanted to account for each type individually. That data was then joined with a dataframe representing total delays by origin. This allowed us to figure out what percent of total DMV-based airport delays were caused by each delay type. 
+
+```{r}
+
+weather_reporting <- airlines_main |> 
+  filter(origin %in% c("BWI", "DCA", "IAD")) |> 
+  mutate(delay = case_when(
+    arr_del15 > 0 ~ "DELAYED", 
+    dep_del15 > 0 ~ "DELAYED", 
+    .default = "ON TIME")) |> 
+  filter(delay == "DELAYED") |> 
+  filter(weather_delay > 0) |> 
+  group_by(origin) |> 
+  summarise(count_weather = n()) |> 
+  arrange(desc(count_weather))
+
+nas_reporting <- airlines_main |> 
+  filter(origin %in% c("BWI", "DCA", "IAD")) |> 
+  mutate(delay = case_when(
+    arr_del15 > 0 ~ "DELAYED", 
+    dep_del15 > 0 ~ "DELAYED", 
+    .default = "ON TIME")) |> 
+  filter(delay == "DELAYED") |> 
+  filter(nas_delay > 0) |> 
+  group_by(origin) |> 
+  summarise(count_nas = n()) |> 
+  arrange(desc(count_nas))
+
+security_reporting <- airlines_main |> 
+  filter(origin %in% c("BWI", "DCA", "IAD")) |> 
+  mutate(delay = case_when(
+    arr_del15 > 0 ~ "DELAYED", 
+    dep_del15 > 0 ~ "DELAYED", 
+    .default = "ON TIME")) |> 
+  filter(delay == "DELAYED") |> 
+  filter(security_delay > 0) |> 
+  group_by(origin) |> 
+  summarise(count_security = n()) |> 
+  arrange(desc(count_security))
+
+late_aircraft_reporting <- airlines_main |> 
+  filter(origin %in% c("BWI", "DCA", "IAD")) |> 
+  mutate(delay = case_when(
+    arr_del15 > 0 ~ "DELAYED", 
+    dep_del15 > 0 ~ "DELAYED", 
+    .default = "ON TIME")) |> 
+  filter(delay == "DELAYED") |> 
+  filter(late_aircraft_delay > 0) |> 
+  group_by(origin) |> 
+  summarise(count_late_aircraft = n()) |> 
+  arrange(desc(count_late_aircraft))
+
+carrier_reporting <- airlines_main |> 
+  filter(origin %in% c("BWI", "DCA", "IAD")) |> 
+  mutate(delay = case_when(
+    arr_del15 > 0 ~ "DELAYED", 
+    dep_del15 > 0 ~ "DELAYED", 
+    .default = "ON TIME")) |> 
+  filter(delay == "DELAYED") |> 
+  filter(carrier_delay > 0) |> 
+  group_by(origin) |> 
+  summarise(count_carrier = n()) |> 
+  arrange(desc(count_carrier))
+
+total_dmv <- airlines_main |> 
+  filter(origin %in% c("BWI", "DCA", "IAD")) |> 
+  mutate(delay = case_when(
+    arr_del15 > 0 ~ "DELAYED", 
+    dep_del15 > 0 ~ "DELAYED", 
+    .default = "ON TIME")) |> 
+  filter(delay == "DELAYED") |> 
+  group_by(origin) |> 
+  summarise(actual_count = n()) 
+
+delay_reasons <- total_dmv |> left_join(carrier_reporting, join_by(origin)) |> left_join(late_aircraft_reporting, join_by(origin)) |> left_join(security_reporting, join_by(origin)) |> left_join(nas_reporting, join_by(origin)) |> left_join(weather_reporting, join_by(origin)) |> 
+  mutate(pct_carrier = ((count_carrier/actual_count)*100), pct_late_aircraft = ((count_late_aircraft/actual_count)*100), pct_security = ((count_security/actual_count)*100), pct_nas = ((count_nas/actual_count)*100), pct_weather = ((count_weather/actual_count)*100)) 
+
+```

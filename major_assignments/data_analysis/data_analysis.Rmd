@@ -270,3 +270,7 @@ delay_reasons <- total_dmv |> left_join(carrier_reporting, join_by(origin)) |> l
   mutate(pct_carrier = ((count_carrier/actual_count)*100), pct_late_aircraft = ((count_late_aircraft/actual_count)*100), pct_security = ((count_security/actual_count)*100), pct_nas = ((count_nas/actual_count)*100), pct_weather = ((count_weather/actual_count)*100)) 
 
 ```
+
+## Project Memo 
+
+**Link** https://docs.google.com/document/d/1NHMXezqd0tEDNEGRxo4lgzQvMRz_5M09fua2daseArA/edit?usp=sharing 
